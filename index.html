@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d3a33">
+<title>Yılbaşı Gizli Görev</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Grandstander:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Değişkenler */
+:root {
+  --pine: #0d3a33;
+  --pine-deep: #082923;
+  --pine-light: #1c574c;
+  --snow: #f2f8f4;
+  --mist: #b9d3ca;
+  --ribbon: #c62f3b;
+  --ribbon-deep: #9b1f2b;
+  --brass: #f0bf55;
+  --ink: #12312b;
+  --alarm: #ffaaa6;
+  --display: "Grandstander", "Trebuchet MS", sans-serif;
+  --body: "Figtree", system-ui, sans-serif;
+  --radius: 10px;
+  --gap: 16px;
+}
+
+/* Temel */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--pine);
+  color: var(--snow);
+  font: 400 1rem/1.5 var(--body);
+}
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+main { position: relative; width: min(100%, 600px); margin: 0 auto; padding: 0 20px 64px; }
+h1, h2 { font-family: var(--display); font-weight: 800; line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.2rem, 10vw, 3.4rem); }
+h2 { font-size: 1.5rem; }
+p { margin: 0; }
+section { margin-top: 36px; display: grid; gap: var(--gap); }
+section > * { min-width: 0; }
+.soft { color: var(--mist); }
+.small { font-size: .9rem; }
+.notice { margin-top: 16px; padding: 12px 14px; background: var(--brass); color: var(--ink); border-radius: var(--radius); }
+
+/* Işık teli: her ampul bir oyuncu */
+.lights { list-style: none; margin: 0 -20px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); row-gap: 6px; }
+.lights li { position: relative; padding: 20px 2px 0; text-align: center; font-size: .82rem; font-weight: 600; min-width: 0; }
+.lights li::before {
+  content: "";
+  position: absolute;
+  inset: -16px 0 auto;
+  height: 36px;
+  border-bottom: 2px solid var(--pine-light);
+  border-radius: 0 0 50% 50%;
+}
+.bulb { position: relative; display: block; width: 18px; height: 26px; margin: 0 auto 4px; border-radius: 45% 45% 50% 50%; background: var(--c); box-shadow: 0 0 18px var(--c); }
+.bulb::before { content: ""; position: absolute; left: 5px; top: -5px; width: 8px; height: 7px; background: var(--mist); border-radius: 2px; }
+.lights li:nth-child(4n+1) { --c: #ff6b5f; }
+.lights li:nth-child(4n+2) { --c: #f7cf66; }
+.lights li:nth-child(4n+3) { --c: #79d8ee; }
+.lights li:nth-child(4n) { --c: #8fe08a; }
+.lights .off .bulb { background: #35564e; box-shadow: none; }
+.lights .off .who { color: var(--mist); text-decoration: line-through; }
+.who { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Formlar ve butonlar */
+label { display: grid; gap: 6px; font-weight: 600; }
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 13px;
+  font: 400 1rem/1.4 var(--body);
+  color: var(--ink);
+  background: var(--snow);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+}
+textarea { resize: vertical; }
+form { display: grid; gap: var(--gap); }
+.pin { font-size: 1.6rem; letter-spacing: .5em; text-align: center; max-width: 220px; }
+button {
+  min-height: 48px;
+  padding: 10px 18px;
+  font: 700 1rem/1.2 var(--body);
+  color: var(--ink);
+  background: var(--brass);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.07); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.quiet { color: var(--snow); background: var(--pine-light); }
+button.danger, button.armed { color: #fff; background: var(--ribbon); }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.row > .grow { flex: 1 1 160px; }
+
+/* Hediye kutusu */
+.gift { display: grid; justify-items: center; padding: 0; background: none; color: inherit; width: 100%; border-radius: 16px; }
+.gift:hover { filter: none; }
+.lid, .box { background: linear-gradient(90deg, transparent 43%, var(--brass) 43% 57%, transparent 57%), var(--ribbon); }
+.lid { position: relative; z-index: 1; width: 214px; height: 42px; margin-top: 64px; border-radius: 6px; transition: transform .45s cubic-bezier(.3, 1.5, .5, 1); }
+.lid::before, .lid::after { content: ""; position: absolute; bottom: 100%; width: 46px; height: 30px; border: 9px solid var(--brass); }
+.lid::before { right: 50%; border-radius: 60% 40% 10% 60%; }
+.lid::after { left: 50%; border-radius: 40% 60% 60% 10%; }
+.box { width: 194px; height: 118px; border-radius: 0 0 8px 8px; box-shadow: inset 0 12px 0 var(--ribbon-deep); }
+.gift[aria-expanded="true"] .lid { transform: translate(64px, -12px) rotate(16deg); }
+.gift[aria-expanded="true"] .box { height: 46px; }
+.gift-hint { margin-top: 14px; font-weight: 700; }
+.task { padding: 22px 20px; background: var(--snow); color: var(--ink); border-radius: var(--radius); font: 700 1.35rem/1.35 var(--display); overflow-wrap: anywhere; }
+
+/* Durum panelleri ve listeler */
+.fail { padding: 24px 20px; background: var(--ribbon-deep); border-radius: var(--radius); display: grid; gap: 8px; }
+.clock { font: 800 2.4rem/1 var(--display); font-variant-numeric: tabular-nums; color: var(--brass); }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { padding: 12px 0; border-top: 1px solid var(--pine-light); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; overflow-wrap: anywhere; }
+.list .grow { flex: 1 1 180px; min-width: 0; }
+.score { font: 800 1.7rem/1 var(--display); color: var(--brass); min-width: 2ch; text-align: right; }
+.foot { margin-top: 48px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+/* Bildirim */
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 13px 18px; background: var(--snow); color: var(--ink); font-weight: 700; border-radius: var(--radius); box-shadow: 0 6px 30px var(--pine-deep); z-index: 5; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+  #snow { display: none; }
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <ul class="lights" id="lights" aria-label="Oyuncular"></ul>
+  <p class="notice small" id="demoNotice" hidden></p>
+
+  <section id="viewLoading"><p id="loadingText" role="status"></p></section>
+
+  <section id="viewLogin" hidden>
+    <h1>Yılbaşı Gizli Görev</h1>
+    <p class="soft">Paketinden bir görev çıkacak. Kimseye çaktırmadan yap, başkalarının görevini yakala.</p>
+    <form id="nameForm">
+      <label>Adın <input id="nameInput" maxlength="16" autocomplete="off" required></label>
+      <button>Devam et</button>
+    </form>
+    <form id="pinForm" hidden>
+      <p id="pinHelp"></p>
+      <label>4 haneli PIN <input id="pinInput" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+      <div class="row"><button id="pinSubmit"></button><button type="button" class="quiet" id="pinBack">Adı değiştir</button></div>
+    </form>
+  </section>
+
+  <section id="viewLobby" hidden>
+    <h1 id="lobbyTitle"></h1>
+    <p class="soft">Çekiliş başlayınca paketin burada belirecek. O zamana kadar havuza 3 görev ekleyebilirsin. Kendi yazdığın görev sana çıkmaz.</p>
+    <ul class="list" id="myTasks"></ul>
+    <form id="taskForm">
+      <label>Yeni görev <textarea id="taskInput" rows="2" minlength="5" maxlength="140" placeholder="Örn. Birine gece boyunca yanlış isimle seslen" required></textarea></label>
+      <button id="taskSubmit"></button>
+    </form>
+  </section>
+
+  <section id="viewPlay" hidden>
+    <div class="row"><p class="grow">Görevlerin açılmasına</p><p class="clock" id="clock"></p></div>
+    <p class="soft" id="noDeck" hidden>Oyuna sonradan katıldın. Yönetici sana görev dağıtınca paketin burada çıkacak.</p>
+    <div class="fail" id="failBox" role="alert" hidden><h1>Görev başarısız!</h1><p id="failText"></p><p id="failTask"></p></div>
+    <div id="giftArea" style="display:grid;gap:16px">
+      <button class="gift" id="gift" aria-expanded="false" aria-controls="taskText">
+        <span class="lid"></span><span class="box"></span><span class="gift-hint" id="giftHint"></span>
+      </button>
+      <p class="task" id="taskText" hidden></p>
+      <div class="row"><button class="grow" id="doneBtn"></button><button class="quiet grow" id="swapBtn"></button></div>
+      <p class="soft small" id="doneNote" hidden>Dikkat: açılış saatine kadar hâlâ yakalanabilirsin.</p>
+    </div>
+  </section>
+
+  <section id="viewGuess" hidden>
+    <h2>Kimin görevi ne?</h2>
+    <p class="soft">Her kişi için 2 tahminin var. Doğru bilirsen onun görevi başarısız olur.</p>
+    <form id="guessForm">
+      <label>Kişi <select id="guessWho" required></select></label>
+      <label>Görevi <select id="guessTask" required></select></label>
+      <button id="guessSubmit">Tahmin et</button>
+    </form>
+    <ul class="list" id="guessLog"></ul>
+  </section>
+
+  <section id="viewFinal" hidden>
+    <h1 id="finalTitle"></h1>
+    <p class="soft small">Yakalanmadan yapılan görev 3, her doğru tahmin 2 puan. Yakalanan 1 puan kaybeder.</p>
+    <ol class="list" id="scores"></ol>
+  </section>
+
+  <section id="viewAdmin" hidden>
+    <h1>Yönetici</h1>
+    <p id="adminStatus"></p>
+    <form id="timeForm">
+      <label>Görevlerin açılacağı saat <input id="timeInput" type="datetime-local" required></label>
+      <div class="row"><button class="grow" id="startBtn"></button><button type="button" class="quiet grow" id="dealBtn" hidden>Görevi olmayanlara dağıt</button><button type="button" class="quiet grow" id="endBtn" hidden></button></div>
+    </form>
+    <h2>Oyuncular</h2>
+    <ul class="list" id="adminPlayers"></ul>
+    <h2>Sıfırlama</h2>
+    <div class="row"><button class="quiet grow" id="resetRound"></button><button class="quiet grow" id="resetAll"></button></div>
+    <p class="soft small">Yeni tur: oyuncular ve ekledikleri görevler kalır. Her şeyi sil: herkes baştan kaydolur.</p>
+  </section>
+
+  <div class="foot" id="foot" hidden><span class="soft" id="whoami"></span><button class="quiet" id="logoutBtn">Çıkış yap</button></div>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* ===== AYAR: Firebase konsolundaki config'i buraya yapıştır ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD0pv3pRvlE-v9AxeCKgZiPUo9k1VZMjP0",
+  authDomain: "gizligorev.firebaseapp.com",
+  databaseURL: "https://gizligorev-default-rtdb.firebaseio.com",
+  projectId: "gizligorev",
+  appId: "1:172121648499:web:f6118ae7be1a61379b6906"
+};
+</script>
+
+<script>
+/* ===== HAZIR GÖREVLER (metinleri oyun başlamadan değiştirebilirsin) ===== */
+const BUILTIN_TASKS = [
+  "Birine aynı soruyu gece boyunca üç kez sor.",
+  "Üç farklı kişiyle selfie çek.",
+  "Birini sana içecek getirmeye ikna et.",
+  "Masadaki herkesi aynı anda kadeh kaldırmaya ikna et.",
+  "Birine iki kez yanlış isimle seslen.",
+  "Birini seninle dans etmeye kaldır.",
+  "Üç kişiden aynı şakaya gülmesini sağla.",
+  "Birinin telefonunu masada başka bir yere taşı, aratmadan geri ver.",
+  "Birine çocukluğundan bir anı anlattır.",
+  "On dakika boyunca birinin oturuşunu taklit et.",
+  "Uydurma bir bilgiyi gerçekmiş gibi anlat ve birini inandır.",
+  "Odadaki en az iki kişiye aynı şarkıyı mırıldandır.",
+  "Birini yer değiştirmeye ikna et ve onun yerine otur.",
+  "Birine beş dakika içinde üç iltifat et.",
+  "Konuyu iki kez uzaylılara getir.",
+  "Birinden 2027 için bir hedef sözü al.",
+  "Birine kendi tabağından bir şey yedir.",
+  "Bir atasözünü yanlış söyle ve doğru olduğunu savun.",
+  "İki kişiyi taş kağıt makas oynamaya ikna et.",
+  "Birinin çorabı hakkında uzun uzun yorum yap.",
+  "Herkesi bir grup fotoğrafı için topla.",
+  "Birine saati dört kez sor.",
+  "Birinin her cümlesini beş dakika boyunca \"aynen\" diye onayla.",
+  "Kendini üçüncü kişi olarak anlatan en az üç cümle kur.",
+  "Birinden sana bir şey öğretmesini iste ve sonuna kadar dinle.",
+  "Birini pencereden dışarı bakmaya ikna et.",
+  "Birine burcunu tahmin ettir, ilk tahminine itiraz et.",
+  "Müziği bahane bulup iki kez değiştir ya da değiştirt.",
+  "Birini fısıldayarak konuşmaya alıştır, o da fısıldasın.",
+  "Bir kişiye gece boyunca \"kaptan\" diye hitap et."
+];
+</script>
+
+<script>
+/* Sabitler ve metinler */
+const ADMIN_KEY = "wwmha";
+const SLOTS = ["a", "b", "c"];
+const GUESS_SLOTS = ["a", "b"];
+const MAX_SWAPS = 2;
+const TASK_VISIBLE_MS = 12000;
+const POINTS = { done: 3, catch: 2, caught: -1 };
+const TEXT = {
+  loading: "Işıklar yanıyor…",
+  loadFail: "Veritabanına bağlanılamadı. İnterneti ve Firebase ayarlarını kontrol edip sayfayı yenile.",
+  demo: "Deneme modu: Firebase bağlı değil, veriler yalnızca bu tarayıcıda durur ve PIN güvenliği yoktur. Her sekme ayrı bir kişi gibi çalışır.",
+  badName: "Ad 2-16 karakter olmalı; yalnızca harf, rakam ve boşluk.",
+  newPin: name => `${name}, ilk girişin. Kendine 4 haneli bir PIN belirle ve unutma.`,
+  oldPin: name => `${name}, PIN'ini yaz.`,
+  setPin: "PIN'i belirle",
+  enter: "Giriş yap",
+  wrongPin: "PIN yanlış.",
+  nameTaken: "Bu ad az önce alındı. Başka bir ad yaz.",
+  denied: "İşlem yapılamadı. Sayfayı yenileyip tekrar dene.",
+  confirm: "Emin misin?"
+};
+
+/* Durum */
+const store = {
+  db: null,
+  session: null,
+  data: {},
+  active: new Map(),
+  pendingName: null,
+  giftOpen: false,
+  giftTimer: 0,
+  guessing: false,
+  lastPhase: null
+};
+
+/* Yardımcılar */
+const $ = id => document.getElementById(id);
+const read = path => store.data[path] ?? null;
+const compareNames = (a, b) => a[1].localeCompare(b[1], "tr");
+
+function make(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function cleanName(raw) {
+  return raw.normalize("NFC").trim().replace(/\s+/g, " ");
+}
+
+function nameKey(name) {
+  return name.toLocaleLowerCase("tr").replaceAll("ı", "i").replaceAll(" ", "-");
+}
+
+function toast(message) {
+  $("toast").textContent = message;
+  $("toast").hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { $("toast").hidden = true; }, 4500);
+}
+
+function shuffle(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function toLocalInput(ms) {
+  const date = new Date(ms);
+  return new Date(ms - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+/* Riskli butonlar iki dokunuş ister */
+function confirmButton(button, label, action) {
+  let timer = 0;
+  const calm = () => {
+    clearTimeout(timer);
+    button.classList.remove("armed");
+    button.textContent = label();
+  };
+  button.addEventListener("click", async () => {
+    if (!button.classList.contains("armed")) {
+      button.classList.add("armed");
+      button.textContent = TEXT.confirm;
+      timer = setTimeout(calm, 3500);
+      return;
+    }
+    calm();
+    await attempt(action, button);
+    draw();
+  });
+  button.relabel = () => {
+    if (!button.classList.contains("armed")) button.textContent = label();
+  };
+  button.relabel();
+}
+
+async function attempt(action, button) {
+  if (button) button.disabled = true;
+  try {
+    await action();
+  } catch (error) {
+    console.warn(error);
+    toast(TEXT.denied);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+/* Veritabanı: Firebase */
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Yüklenemedi: " + src));
+    document.head.append(script);
+  });
+}
+
+async function openFirebase() {
+  const base = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+  await loadScript(base + "app-compat.js");
+  await Promise.all([loadScript(base + "auth-compat.js"), loadScript(base + "database-compat.js")]);
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  const existing = await new Promise(resolve => {
+    const stop = auth.onAuthStateChanged(user => {
+      stop();
+      resolve(user);
+    });
+  });
+  const user = existing || (await auth.signInAnonymously()).user;
+  const root = firebase.database();
+  let offset = 0;
+  root.ref(".info/serverTimeOffset").on("value", snap => { offset = snap.val() || 0; });
+  return {
+    demo: false,
+    uid: user.uid,
+    now: () => Date.now() + offset,
+    get: async path => (await root.ref(path).get()).val(),
+    set: (path, value) => root.ref(path).set(value),
+    update: changes => root.ref().update(changes),
+    listen(path, onValue, onDenied) {
+      const ref = root.ref(path);
+      const handler = ref.on("value", snap => onValue(snap.val()), onDenied);
+      return () => ref.off("value", handler);
+    }
+  };
+}
+
+/* Veritabanı: deneme modu (yalnızca bu tarayıcı) */
+function openDemo() {
+  const STORE_KEY = "yilbasi-gorev-deneme";
+  const listeners = new Set();
+  let tree = {};
+  const load = () => {
+    try {
+      tree = JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+    } catch (error) {
+      console.warn("Yerel kayıt okunamadı, bellekten devam ediliyor.", error);
+    }
+  };
+  const lookup = path => path.split("/").reduce((node, part) => node?.[part], tree) ?? null;
+  const put = (path, value) => {
+    const parts = path.split("/");
+    const last = parts.pop();
+    const parent = parts.reduce((node, part) => (node[part] ??= {}), tree);
+    if (value === null) delete parent[last];
+    else parent[last] = value;
+  };
+  const publish = () => listeners.forEach(item => item.onValue(structuredClone(lookup(item.path))));
+  const commit = changes => {
+    load();
+    Object.entries(changes).forEach(([path, value]) => put(path, value));
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(tree));
+    } catch (error) {
+      console.warn("Yerel kayıt yazılamadı.", error);
+    }
+    publish();
+  };
+  let uid = "u" + Math.random().toString(36).slice(2);
+  try {
+    uid = sessionStorage.getItem(STORE_KEY) || uid;
+    sessionStorage.setItem(STORE_KEY, uid);
+  } catch (error) {
+    console.warn("Oturum saklanamadı, yenileyince tekrar giriş gerekir.", error);
+  }
+  load();
+  addEventListener("storage", () => {
+    load();
+    publish();
+  });
+  return {
+    demo: true,
+    uid,
+    now: () => Date.now(),
+    get: async path => structuredClone(lookup(path)),
+    set: async (path, value) => commit({ [path]: value }),
+    update: async changes => commit(changes),
+    listen(path, onValue) {
+      const item = { path, onValue };
+      listeners.add(item);
+      queueMicrotask(() => onValue(structuredClone(lookup(path))));
+      return () => listeners.delete(item);
+    }
+  };
+}
+
+/* Oyun durumu okuyucuları */
+const me = () => store.session?.key ?? null;
+const isAdmin = () => me() === ADMIN_KEY;
+const players = () => read("players") || {};
+const caught = () => read("caught") || {};
+const playerName = key => players()[key] || key;
+
+function phase() {
+  const state = read("state");
+  if (!state?.startedAt) return "lobby";
+  return state.revealAt <= store.db.now() ? "final" : "play";
+}
+
+function taskText(id) {
+  if (!id) return "";
+  if (id.startsWith("g")) return BUILTIN_TASKS[Number(id.slice(1))] || "Silinmiş görev";
+  const [, author, slot] = id.split(":");
+  return read("custom")?.[author]?.[slot] || "Silinmiş görev";
+}
+
+function buildPool(custom) {
+  const builtin = BUILTIN_TASKS.map((_, index) => ({ id: "g" + index, by: null }));
+  const added = Object.entries(custom || {}).flatMap(([author, tasks]) =>
+    Object.keys(tasks).map(slot => ({ id: `c:${author}:${slot}`, by: author })));
+  return [...builtin, ...added];
+}
+
+const mySwaps = () => read(`swaps/${me()}`) || 0;
+const myTask = () => read(`decks/${me()}/${SLOTS[mySwaps()]}`);
+
+/* Dinleyiciler: yalnızca o an okunabilen yollar dinlenir */
+function wantedPaths() {
+  const paths = ["state", "players", "caught"];
+  if (!store.session) return paths;
+  const now = phase();
+  if (isAdmin()) paths.push("custom", "decks");
+  else paths.push(`custom/${me()}`);
+  if (now !== "lobby") paths.push("custom");
+  if (now === "play" && !isAdmin()) {
+    paths.push(`swaps/${me()}`, `done/${me()}`, `guesses/${me()}`);
+    SLOTS.slice(0, mySwaps() + 1).forEach(slot => paths.push(`decks/${me()}/${slot}`));
+  }
+  if (now === "final") paths.push("decks", "swaps", "done");
+  return [...new Set(paths)];
+}
+
+function syncListeners() {
+  const wanted = new Set(wantedPaths());
+  for (const [path, stop] of store.active) {
+    if (wanted.has(path)) continue;
+    stop();
+    store.active.delete(path);
+    delete store.data[path];
+  }
+  for (const path of wanted) {
+    if (store.active.has(path)) continue;
+    store.active.set(path, () => {});
+    const stop = store.db.listen(path, value => receive(path, value), () => {
+      store.active.delete(path);
+      setTimeout(refresh, 1500);
+    });
+    if (store.active.has(path)) store.active.set(path, stop);
+  }
+}
+
+function receive(path, value) {
+  store.data[path] = value;
+  refresh();
+}
+
+function refresh() {
+  if (store.session && !isAdmin()) {
+    // Yeni kaydolanın adı listeye bir an geç düşebilir; yalnızca görülmüş oyuncu silinince çıkış yapılır.
+    if (players()[me()]) store.session.seen = true;
+    else if (store.session.seen) store.session = null;
+  }
+  syncListeners();
+  draw();
+}
+
+/* Çizim */
+function draw() {
+  if (!("players" in store.data) || !("state" in store.data)) return;
+  const now = phase();
+  if (store.lastPhase !== now) {
+    if (store.lastPhase) scrollTo(0, 0);
+    store.lastPhase = now;
+    store.giftOpen = false;
+  }
+  const player = store.session && !isAdmin();
+  $("viewLoading").hidden = true;
+  $("viewLogin").hidden = Boolean(store.session);
+  $("viewLobby").hidden = !(player && now === "lobby");
+  $("viewPlay").hidden = !(player && now === "play");
+  $("viewGuess").hidden = !(player && now === "play");
+  $("viewFinal").hidden = !(store.session && now === "final");
+  $("viewAdmin").hidden = !isAdmin();
+  $("foot").hidden = !store.session;
+  $("whoami").textContent = store.session ? (isAdmin() ? "Yönetici" : playerName(me())) : "";
+  drawLights();
+  if (player && now === "lobby") drawLobby();
+  if (player && now === "play") {
+    drawPlay();
+    drawGuess();
+  }
+  if (store.session && now === "final") drawFinal();
+  if (isAdmin()) drawAdmin(now);
+}
+
+function drawLights() {
+  const items = Object.entries(players()).map(([key, name]) => {
+    const item = make("li", caught()[key] ? "off" : "");
+    const label = make("span", "who", name);
+    label.title = caught()[key] ? `${name}, yakalandı` : name;
+    item.append(make("span", "bulb"), label);
+    return item;
+  });
+  while (items.length < 5) {
+    const empty = make("li", "off");
+    empty.setAttribute("aria-hidden", "true");
+    empty.append(make("span", "bulb"));
+    items.push(empty);
+  }
+  $("lights").replaceChildren(...items);
+}
+
+function drawLobby() {
+  const mine = read(`custom/${me()}`) || {};
+  const count = Object.keys(mine).length;
+  $("lobbyTitle").textContent = `Hoş geldin ${playerName(me())}`;
+  $("myTasks").replaceChildren(...Object.entries(mine).map(([slot, text]) => {
+    const item = make("li");
+    const remove = make("button", "quiet", "Sil");
+    remove.addEventListener("click", () => attempt(() => store.db.set(`custom/${me()}/${slot}`, null), remove));
+    item.append(make("span", "grow", text), remove);
+    return item;
+  }));
+  $("taskForm").hidden = count >= SLOTS.length;
+  $("taskSubmit").textContent = `Havuza ekle (${SLOTS.length - count} hakkın var)`;
+}
+
+function drawPlay() {
+  const catcher = caught()[me()];
+  const task = myTask();
+  const done = read(`done/${me()}`) === true;
+  const left = MAX_SWAPS - mySwaps();
+  $("failBox").hidden = !catcher;
+  $("failText").textContent = catcher ? `${playerName(catcher)} görevini doğru tahmin etti.` : "";
+  $("failTask").textContent = catcher ? `Görevin: ${taskText(task)}` : "";
+  $("noDeck").hidden = Boolean(task || catcher);
+  $("giftArea").hidden = Boolean(catcher || !task);
+  $("gift").setAttribute("aria-expanded", String(store.giftOpen));
+  $("giftHint").textContent = store.giftOpen ? "Kapatmak için dokun" : "Görevini görmek için pakete dokun";
+  $("taskText").hidden = !store.giftOpen;
+  $("taskText").textContent = store.giftOpen ? taskText(task) : "";
+  $("doneBtn").textContent = done ? "Yapmadım, geri al" : "Görevi yaptım";
+  $("doneNote").hidden = !done;
+  $("swapBtn").hidden = done || left === 0;
+  $("swapBtn").relabel();
+}
+
+function fillSelect(select, options, placeholder) {
+  const signature = JSON.stringify(options);
+  if (select.dataset.signature === signature) return;
+  const previous = select.value;
+  const first = new Option(placeholder, "");
+  select.replaceChildren(first, ...options.map(([value, text]) => new Option(text, value)));
+  select.value = options.some(([value]) => value === previous) ? previous : "";
+  select.dataset.signature = signature;
+}
+
+function drawGuess() {
+  if (store.guessing) return;
+  const guesses = read(`guesses/${me()}`) || {};
+  const targets = Object.entries(players())
+    .filter(([key]) => key !== me() && !caught()[key] && Object.keys(guesses[key] || {}).length < GUESS_SLOTS.length)
+    .sort(compareNames)
+    .map(([key, name]) => [key, `${name} (${GUESS_SLOTS.length - Object.keys(guesses[key] || {}).length} hak)`]);
+  const tasks = buildPool(read("custom")).map(({ id }) => [id, taskText(id)]).sort(compareNames);
+  fillSelect($("guessWho"), targets, "Kişi seç");
+  fillSelect($("guessTask"), tasks, "Görev seç");
+  $("guessForm").hidden = targets.length === 0;
+  const rows = Object.entries(guesses).flatMap(([target, tries]) => Object.values(tries).map(entry => {
+    const item = make("li");
+    const result = entry.ok === true ? "Doğru" : entry.ok === false ? "Yanlış" : "Sonuçlanmadı";
+    item.append(make("span", "grow", `${playerName(target)}: ${taskText(entry.task)}`), make("strong", "", result));
+    return item;
+  }));
+  $("guessLog").replaceChildren(...rows);
+}
+
+function scoreboard() {
+  const decks = read("decks") || {};
+  const swaps = read("swaps") || {};
+  const done = read("done") || {};
+  const catchers = Object.values(caught());
+  return Object.entries(players()).map(([key, name]) => {
+    const catches = catchers.filter(catcher => catcher === key).length;
+    const failed = Boolean(caught()[key]);
+    const success = Boolean(done[key]) && !failed;
+    const points = catches * POINTS.catch + (failed ? POINTS.caught : 0) + (success ? POINTS.done : 0);
+    const task = decks[key]?.[SLOTS[swaps[key] || 0]];
+    const status = failed ? `${playerName(caught()[key])} yakaladı` : success ? "Görevi yaptı" : "Görevi yapmadı";
+    return { name, points, catches, status, task };
+  }).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, "tr"));
+}
+
+function drawFinal() {
+  const rows = scoreboard();
+  const winners = rows.filter(row => row.points === rows[0].points).map(row => row.name);
+  $("finalTitle").textContent = rows.length && rows[0].points > 0 ? `Kazanan: ${winners.join(", ")}` : "Görevler açıldı";
+  $("scores").replaceChildren(...rows.map(row => {
+    const item = make("li");
+    const info = make("div", "grow");
+    info.append(make("strong", "", row.name), make("p", "", row.task ? taskText(row.task) : "Görev almadı"));
+    info.append(make("p", "soft small", `${row.status}, ${row.catches} doğru tahmin`));
+    item.append(info, make("span", "score", row.points));
+    return item;
+  }));
+}
+
+function drawAdmin(now) {
+  const decks = read("decks") || {};
+  const list = Object.entries(players()).sort(compareNames);
+  const added = Object.values(read("custom") || {}).reduce((sum, tasks) => sum + Object.keys(tasks).length, 0);
+  const missing = list.filter(([key]) => !decks[key]).length;
+  const label = { lobby: "Kayıt açık", play: "Oyun sürüyor", final: "Görevler açıldı" }[now];
+  $("adminStatus").textContent = `${label}. ${list.length} oyuncu, ${BUILTIN_TASKS.length} hazır ve ${added} eklenen görev var.`;
+  $("startBtn").textContent = now === "lobby" ? "Görevleri dağıt ve başlat" : "Saati güncelle";
+  $("dealBtn").hidden = now !== "play" || missing === 0;
+  $("endBtn").hidden = now !== "play";
+  if (!$("timeInput").value || store.data.shownReveal !== read("state")?.revealAt) {
+    store.data.shownReveal = read("state")?.revealAt;
+    $("timeInput").value = toLocalInput(store.data.shownReveal || defaultReveal());
+  }
+  const signature = JSON.stringify([list, caught(), Object.keys(decks), now]);
+  if ($("adminPlayers").dataset.signature === signature) return;
+  $("adminPlayers").dataset.signature = signature;
+  $("adminPlayers").replaceChildren(...list.map(([key, name]) => adminRow(key, name, now, Boolean(decks[key]))));
+  if (!list.length) $("adminPlayers").append(make("li", "soft", "Henüz kimse girmedi. Site linkini arkadaşlarına gönder."));
+}
+
+function adminRow(key, name, now, hasDeck) {
+  const item = make("li");
+  const status = now === "lobby" ? "Hazır" : caught()[key] ? "Yakalandı" : hasDeck ? "Görevi var" : "Görevi yok";
+  const info = make("div", "grow");
+  info.append(make("strong", "", name), make("p", "soft small", status));
+  const pin = make("button", "quiet");
+  const remove = make("button", "quiet");
+  confirmButton(pin, () => "Yeni PIN ver", async () => {
+    const fresh = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
+    await store.db.set(`pins/${key}`, fresh);
+    info.lastChild.textContent = `Yeni PIN: ${fresh}`;
+  });
+  confirmButton(remove, () => "Çıkar", () => removePlayer(key));
+  item.append(info, pin, remove);
+  return item;
+}
+
+function drawClock() {
+  if (!store.db || !("state" in store.data)) return;
+  const now = phase();
+  if (now !== store.lastPhase) refresh();
+  if (now !== "play") return;
+  const total = Math.max(0, Math.ceil((read("state").revealAt - store.db.now()) / 1000));
+  const parts = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60];
+  $("clock").textContent = parts.map(part => String(part).padStart(2, "0")).join(":");
+}
+
+/* Giriş */
+async function submitName(event) {
+  event.preventDefault();
+  const name = cleanName($("nameInput").value);
+  if (!/^[\p{L}\p{N} ]{2,16}$/u.test(name)) {
+    toast(TEXT.badName);
+    return;
+  }
+  const key = nameKey(name);
+  const known = key === ADMIN_KEY || Boolean(players()[key]);
+  store.pendingName = { key, name: players()[key] || name, known };
+  $("pinHelp").textContent = known ? TEXT.oldPin(store.pendingName.name) : TEXT.newPin(name);
+  $("pinSubmit").textContent = known ? TEXT.enter : TEXT.setPin;
+  $("nameForm").hidden = true;
+  $("pinForm").hidden = false;
+  $("pinInput").value = "";
+  $("pinInput").focus();
+}
+
+function backToName() {
+  $("pinForm").hidden = true;
+  $("nameForm").hidden = false;
+  $("nameInput").focus();
+}
+
+async function submitPin(event) {
+  event.preventDefault();
+  const { key, name, known } = store.pendingName;
+  const pin = $("pinInput").value;
+  $("pinSubmit").disabled = true;
+  try {
+    if (!known) await register(key, name, pin);
+    await login(key, pin);
+    backToName();
+    $("nameInput").value = "";
+  } catch (error) {
+    toast(error.message === "taken" ? TEXT.nameTaken : TEXT.wrongPin);
+    if (error.message === "taken") backToName();
+    $("pinInput").value = "";
+  } finally {
+    $("pinSubmit").disabled = false;
+  }
+}
+
+async function register(key, name, pin) {
+  try {
+    await store.db.update({ [`players/${key}`]: name, [`pins/${key}`]: pin });
+    store.pendingName.known = true;
+  } catch (error) {
+    throw new Error("taken", { cause: error });
+  }
+}
+
+async function login(key, pin) {
+  if (store.db.demo && key !== ADMIN_KEY && await store.db.get(`pins/${key}`) !== pin) throw new Error("pin");
+  await store.db.set(`sessions/${store.db.uid}`, { key, pin });
+  store.session = { key };
+  store.giftOpen = false;
+  refresh();
+}
+
+async function logout() {
+  await store.db.set(`sessions/${store.db.uid}`, null);
+  store.session = null;
+  refresh();
+}
+
+/* Oyuncu işlemleri */
+async function addTask() {
+  const mine = read(`custom/${me()}`) || {};
+  const slot = SLOTS.find(item => !mine[item]);
+  const text = $("taskInput").value.trim().replace(/\s+/g, " ");
+  if (!slot || text.length < 5) {
+    toast("Görev en az 5 karakter olmalı.");
+    return;
+  }
+  await store.db.set(`custom/${me()}/${slot}`, text);
+  $("taskInput").value = "";
+  toast("Görev havuza eklendi.");
+}
+
+function toggleGift() {
+  store.giftOpen = !store.giftOpen;
+  clearTimeout(store.giftTimer);
+  if (store.giftOpen) {
+    store.giftTimer = setTimeout(() => {
+      store.giftOpen = false;
+      draw();
+    }, TASK_VISIBLE_MS);
+  }
+  draw();
+}
+
+async function swapTask() {
+  try {
+    await store.db.set(`swaps/${me()}`, mySwaps() + 1);
+    store.giftOpen = false;
+    toast("Görevin değişti. Paketi aç.");
+  } catch (error) {
+    console.warn(error);
+    toast("Görev değiştirilemedi. Havuzda yedek görev kalmamış olabilir.");
+  }
+}
+
+/* Tahmini önce kaydeder, sonra sonucu sunucu kuralına doğrulatır */
+async function judgeGuess(target, slot, task) {
+  const path = `guesses/${me()}/${target}/${slot}/ok`;
+  if (store.db.demo) {
+    const swaps = await store.db.get(`swaps/${target}`) || 0;
+    const correct = await store.db.get(`decks/${target}/${SLOTS[swaps]}`) === task;
+    await store.db.set(path, correct);
+    return correct;
+  }
+  try {
+    await store.db.set(path, true);
+    return true;
+  } catch {
+    // Kural "doğru" yazmayı reddettiyse tahmin yanlıştır.
+    await store.db.set(path, false);
+    return false;
+  }
+}
+
+async function sendGuess() {
+  const target = $("guessWho").value;
+  const task = $("guessTask").value;
+  const tries = read(`guesses/${me()}`)?.[target] || {};
+  const slot = GUESS_SLOTS.find(item => !tries[item]);
+  if (!slot) return;
+  store.guessing = true;
+  try {
+    await store.db.set(`guesses/${me()}/${target}/${slot}`, { task });
+    const correct = await judgeGuess(target, slot, task);
+    if (correct) await claimCatch(target);
+    toast(correct ? `Doğru! ${playerName(target)} yakalandı.` : "Yanlış tahmin.");
+  } finally {
+    store.guessing = false;
+    draw();
+  }
+}
+
+async function claimCatch(target) {
+  if (await store.db.get(`caught/${target}`)) return;
+  await store.db.set(`caught/${target}`, me());
+}
+
+/* Bağlantı koptuysa yarım kalan tahminleri tamamlar */
+async function finishGuesses() {
+  if (!store.session || isAdmin() || phase() !== "play") return;
+  const guesses = await store.db.get(`guesses/${me()}`) || {};
+  for (const [target, tries] of Object.entries(guesses)) {
+    for (const [slot, entry] of Object.entries(tries)) {
+      const correct = entry.ok ?? await judgeGuess(target, slot, entry.task);
+      if (correct) await claimCatch(target);
+    }
+  }
+}
+
+/* Yönetici işlemleri */
+function defaultReveal() {
+  const newYear = new Date(new Date().getFullYear(), 11, 31, 23, 30).getTime();
+  return newYear > Date.now() ? newYear : Date.now() + 3 * 3600000;
+}
+
+function dealOnce(keys, pool, usedIds) {
+  let free = shuffle(pool.filter(task => !usedIds.has(task.id)));
+  const decks = Object.fromEntries(keys.map(key => [key, {}]));
+  let complete = true;
+  SLOTS.forEach((slot, round) => {
+    for (const key of shuffle(keys)) {
+      if (round > 0 && !decks[key][SLOTS[round - 1]]) continue;
+      let pick = free.find(task => task.by !== key);
+      if (!pick) complete = false;
+      // Havuz bittiyse ilk görev yine de verilir, yedekler verilmez.
+      if (!pick && round === 0) pick = shuffle(pool).find(task => task.by !== key);
+      if (!pick) continue;
+      free = free.filter(task => task !== pick);
+      decks[key][slot] = pick.id;
+    }
+  });
+  return { decks, complete };
+}
+
+function dealDecks(keys, pool, usedIds) {
+  let result = dealOnce(keys, pool, usedIds);
+  for (let tries = 0; tries < 40 && !result.complete; tries++) result = dealOnce(keys, pool, usedIds);
+  return result.decks;
+}
+
+function chosenTime() {
+  const time = new Date($("timeInput").value).getTime();
+  if (time > store.db.now()) return time;
+  toast("Açılış saati ileride olmalı.");
+  return null;
+}
+
+async function dealToMissing(extraChanges) {
+  const decks = await store.db.get("decks") || {};
+  const keys = Object.keys(players()).filter(key => !decks[key]);
+  const used = new Set(Object.values(decks).flatMap(deck => Object.values(deck)));
+  const fresh = dealDecks(keys, buildPool(await store.db.get("custom")), used);
+  const changes = { ...extraChanges };
+  Object.entries(fresh).forEach(([key, deck]) => { changes[`decks/${key}`] = deck; });
+  await store.db.update(changes);
+}
+
+async function startOrReschedule() {
+  const revealAt = chosenTime();
+  if (!revealAt) return;
+  if (phase() !== "lobby") {
+    await store.db.set("state/revealAt", revealAt);
+    toast("Saat güncellendi.");
+    return;
+  }
+  if (Object.keys(players()).length < 2) {
+    toast("Başlatmak için en az 2 oyuncu gerekli.");
+    return;
+  }
+  await dealToMissing({ "state/startedAt": Math.round(store.db.now()), "state/revealAt": revealAt });
+  toast("Görevler dağıtıldı.");
+}
+
+const clearPaths = paths => store.db.update(Object.fromEntries(paths.map(path => [path, null])));
+const ROUND_PATHS = ["state", "decks", "swaps", "done", "guesses", "caught"];
+
+function removePlayer(key) {
+  return clearPaths(["players", "pins", "decks", "swaps", "done", "guesses", "caught"].map(path => `${path}/${key}`));
+}
+
+/* Kar */
+function startSnow() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const canvas = $("snow");
+  const context = canvas.getContext("2d");
+  const color = getComputedStyle(document.documentElement).getPropertyValue("--snow");
+  const flakes = Array.from({ length: 45 }, () => ({ x: Math.random(), y: Math.random(), size: 1 + Math.random() * 2, speed: 0.02 + Math.random() * 0.03 }));
+  const resize = () => {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+  };
+  let last = 0;
+  const frame = time => {
+    requestAnimationFrame(frame);
+    if (time - last < 33) return;
+    const step = Math.min(time - last, 100) / 1000;
+    last = time;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = color;
+    context.globalAlpha = 0.4;
+    context.beginPath();
+    for (const flake of flakes) {
+      flake.y = (flake.y + flake.speed * step) % 1;
+      const x = flake.x * canvas.width + Math.sin(flake.y * 12) * 14;
+      const y = flake.y * canvas.height;
+      context.moveTo(x + flake.size, y);
+      context.arc(x, y, flake.size, 0, Math.PI * 2);
+    }
+    context.fill();
+  };
+  addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(frame);
+}
+
+/* Olaylar */
+function onSubmit(formId, buttonId, action) {
+  $(formId).addEventListener("submit", event => {
+    event.preventDefault();
+    attempt(action, $(buttonId));
+  });
+}
+
+function bindEvents() {
+  $("nameForm").addEventListener("submit", submitName);
+  $("pinForm").addEventListener("submit", submitPin);
+  $("pinBack").addEventListener("click", backToName);
+  $("logoutBtn").addEventListener("click", () => attempt(logout, $("logoutBtn")));
+  $("gift").addEventListener("click", toggleGift);
+  $("doneBtn").addEventListener("click", () => attempt(
+    () => store.db.set(`done/${me()}`, read(`done/${me()}`) ? null : true), $("doneBtn")));
+  $("dealBtn").addEventListener("click", () => attempt(() => dealToMissing({}), $("dealBtn")));
+  onSubmit("taskForm", "taskSubmit", addTask);
+  onSubmit("guessForm", "guessSubmit", sendGuess);
+  onSubmit("timeForm", "startBtn", startOrReschedule);
+  confirmButton($("swapBtn"), () => `Görevi değiştir (${MAX_SWAPS - mySwaps()} hak)`, swapTask);
+  confirmButton($("endBtn"), () => "Şimdi bitir ve aç", () => store.db.set("state/revealAt", Math.round(store.db.now()) - 1000));
+  confirmButton($("resetRound"), () => "Yeni tur", () => clearPaths(ROUND_PATHS));
+  confirmButton($("resetAll"), () => "Her şeyi sil", () => clearPaths([...ROUND_PATHS, "custom", "pins", "players"]));
+}
+
+/* Başlatma */
+async function start() {
+  $("loadingText").textContent = TEXT.loading;
+  bindEvents();
+  startSnow();
+  const demo = !FIREBASE_CONFIG.apiKey;
+  try {
+    store.db = demo ? openDemo() : await openFirebase();
+    const session = await store.db.get(`sessions/${store.db.uid}`);
+    if (session) store.session = { key: session.key };
+    store.data.state = await store.db.get("state");
+    refresh();
+    setInterval(drawClock, 500);
+    finishGuesses().catch(error => console.warn("Yarım kalan tahmin tamamlanamadı.", error));
+  } catch (error) {
+    console.error(error);
+    $("loadingText").textContent = TEXT.loadFail;
+  }
+  $("demoNotice").hidden = !demo;
+  $("demoNotice").textContent = TEXT.demo;
+}
+
+start();
+</script>
+</body>
+</html>
